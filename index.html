@@ -1,12 +1,7 @@
-<!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>나무틀 에디터</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* Layout: white top bar + sticky toolbar; left = editor sections as white cards on a pale-blue column; right = document sheet on a blue-grey desk; tabs on phones */
 :root{
@@ -177,9 +172,6 @@ details.help summary{cursor:pointer;font-weight:700;font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
-<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-</head>
-<body>
 
 <div class="app" id="app" data-view="edit">
   <header class="top">
@@ -324,7 +316,7 @@ function renderInfobox(ib,ctx){
   const va=ib.valueAlign==='left'?'left':'center';
   let rows='';
   if(ib.title||ib.subtitle) rows+=`<tr><td colspan="2" style="${cell}background:${bg};color:${tc};text-align:center;padding:5px 10px;">${ib.title?`<div style="font-size:1.15em;font-weight:bold;line-height:1.4;">${inline(ib.title,ctx)}</div>`:''}${ib.subtitle?`<div style="font-size:0.85em;font-weight:bold;line-height:1.4;">${inline(ib.subtitle,ctx)}</div>`:''}</td></tr>`;
-  if(ib.image) rows+=`<tr><td colspan="2" style="${cell}background:#ffffff;text-align:center;padding:8px;"><img src="${esc(ib.image)}" alt="${esc(ib.title||'')}" style="display:block;max-width:100%;height:auto;margin:0 auto;border:0;">${ib.caption?`<div style="font-size:0.85em;color:#666666;margin-top:6px;">${inline(ib.caption,ctx)}</div>`:''}</td></tr>`;
+  if(ib.image) rows+=`<tr><td colspan="2" style="${cell}background:#ffffff;text-align:center;padding:8px;"><img src="${esc(ib.image)}" alt="${plainAlt(ib.title)}" style="display:block;max-width:100%;height:auto;margin:0 auto;border:0;">${ib.caption?`<div style="font-size:0.85em;color:#666666;margin-top:6px;">${inline(ib.caption,ctx)}</div>`:''}</td></tr>`;
   (ib.rows||[]).forEach(r=>{
     if(r.type==='fold'){
       const lab=inline(r.label,ctx);
@@ -378,7 +370,7 @@ function renderTable(b,ctx){
 function renderGallery(imgs,width,ctx){
   const list=(imgs||[]).filter(i=>i&&i.src); if(!list.length)return '';
   const w=cssLen(width);
-  return `<div style="text-align:center;margin-top:6px;">${list.map(i=>`<div style="display:inline-block;vertical-align:top;${w?`width:${w};`:''}max-width:100%;margin:4px;box-sizing:border-box;"><img src="${esc(i.src)}" alt="${esc(i.caption||'')}" style="display:block;max-width:100%;${w?'width:100%;':''}height:auto;margin:0 auto;border:0;">${i.caption?`<div style="font-size:0.85em;color:#666666;margin-top:3px;">${inline(i.caption,ctx)}</div>`:''}</div>`).join('')}</div>`;
+  return `<div style="text-align:center;margin-top:6px;">${list.map(i=>`<div style="display:inline-block;vertical-align:top;${w?`width:${w};`:''}max-width:100%;margin:4px;box-sizing:border-box;"><img src="${esc(i.src)}" alt="${plainAlt(i.caption)}" style="display:block;max-width:100%;${w?'width:100%;':''}height:auto;margin:0 auto;border:0;">${i.caption?`<div style="font-size:0.85em;color:#666666;margin-top:3px;">${inline(i.caption,ctx)}</div>`:''}</div>`).join('')}</div>`;
 }
 function renderFold(title,inner,ctx){
   const t=title||'[ 펼치기 · 접기 ]';
@@ -401,13 +393,14 @@ function renderFoldBlock(b,ctx){
   if(b.style==='box') return `<table style="width:100%;border-collapse:collapse;border:2px solid ${bg};margin:10px 0 16px;"><tr><td style="background:${bg};color:${tc};text-align:center;font-weight:bold;padding:6px 10px;border:1px solid ${bg};">${label||'&nbsp;'}</td></tr><tr><td style="text-align:center;padding:5px 10px;border:1px solid ${bg};background:#ffffff;">${f}</td></tr></table>`;
   return `<div style="margin:8px 0 14px;">${f}</div>`;
 }
+function plainAlt(t){return inline(t,{fns:null}).replace(/<[^>]*>/g,'').trim();}
 function renderNavbox(b,ctx){
-  const bc=safeColor(b.borderColor,'#333333'), line='border-bottom:1px solid #dddddd;'; const rows=[];
-  if(b.image)rows.push(`<td style="padding:6px;text-align:center;${line}"><img src="${esc(b.image)}" alt="${esc(b.title||'')}" style="display:block;max-width:100%;height:auto;margin:0 auto;border:0;"></td>`);
+  const bc=safeColor(b.borderColor,'#333333'), line='border:0;border-bottom:1px solid #dddddd;'; const rows=[];
+  if(b.image)rows.push(`<td style="padding:6px;text-align:center;${line}"><img src="${esc(b.image)}" alt="${plainAlt(b.title||b.sub)}" style="display:block;max-width:100%;height:auto;margin:0 auto;border:0;"></td>`);
   if(b.title)rows.push(`<td style="padding:6px 10px;text-align:center;font-weight:bold;font-size:1em;background:${safeColor(b.titleBg,'#ffffff')};color:${safeColor(b.titleColor,'#212529')};${line}">${inline(b.title,ctx)}</td>`);
   if(b.sub)rows.push(`<td style="padding:6px 10px;text-align:center;font-weight:bold;font-size:0.87em;line-height:1.5;${line}">${inline(b.sub,ctx)}</td>`);
   const inner=`${b.body?`<div style="line-height:1.8;">${inline(b.body,ctx)}</div>`:''}${renderGallery(b.images,b.imgWidth,ctx)}`;
-  if(inner)rows.push(`<td style="padding:2px 10px;text-align:center;font-size:0.87em;line-height:1.5;">${renderFold(b.toggle,inner,ctx)}</td>`);
+  if(inner)rows.push(`<td style="border:0;padding:2px 10px;text-align:center;font-size:0.87em;line-height:1.5;">${renderFold(b.toggle,inner,ctx)}</td>`);
   if(!rows.length)return '';
   return `<table style="width:${cssLen(b.width,'600px')};max-width:100%;border-collapse:collapse;border:2px solid ${bc};margin:0 auto 16px;background:#ffffff;color:#212529;">${rows.map(r=>`<tr>${r}</tr>`).join('')}</table>`;
 }
@@ -428,7 +421,7 @@ function renderBlock(b,n,ctx){
     case 'fold': return renderFoldBlock(b,ctx);
     case 'hr': return `<hr style="border:0;border-top:1px solid #cccccc;margin:16px 0;height:0;">`;
     case 'image': if(!b.src)return '';
-      return `<div style="text-align:${b.align||'center'};margin:12px 0 16px;"><img src="${esc(b.src)}" alt="${esc(b.caption||'')}" style="max-width:100%;${cssLen(b.width)?`width:${cssLen(b.width)};`:''}height:auto;border:0;">${b.caption?`<div style="font-size:0.88em;color:#666666;margin-top:4px;">${inline(b.caption,ctx)}</div>`:''}</div>`;
+      return `<div style="text-align:${b.align||'center'};margin:12px 0 16px;"><img src="${esc(b.src)}" alt="${plainAlt(b.caption)}" style="max-width:100%;${cssLen(b.width)?`width:${cssLen(b.width)};`:''}height:auto;border:0;">${b.caption?`<div style="font-size:0.88em;color:#666666;margin-top:4px;">${inline(b.caption,ctx)}</div>`:''}</div>`;
     case 'navbox': return renderNavbox(b,ctx);
     case 'spoiler':{const c=safeColor(b.color,'#ffa000');
       return `<div style="border:1px solid #b0b0b0;border-top:5px solid ${c};margin:0 0 16px;padding:10px 12px 12px;background:#ffffff;color:#212529;text-align:left;"><div style="font-size:1.15em;line-height:1.5;">${inline(b.title,ctx)}</div>${b.text?`<div style="font-size:0.9em;line-height:1.6;margin-top:14px;">${inline(b.text,ctx)}</div>`:''}</div>`;}
@@ -880,5 +873,4 @@ renderEditor(); paint();
 })();
 </script>
 
-</body>
-</html>
+</body></html>
