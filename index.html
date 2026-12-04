@@ -1,7 +1,12 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>나무틀 에디터</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* Layout: white top bar + sticky toolbar; left = editor sections as white cards on a pale-blue column; right = document sheet on a blue-grey desk; tabs on phones */
 :root{
@@ -64,6 +69,7 @@ button{font:inherit}
 .in:focus{outline:none;border-color:var(--accent);background:var(--panel);box-shadow:0 0 0 3px var(--accent-soft)}
 .in::placeholder{color:#a3adbd}
 textarea.in{resize:vertical;line-height:1.6;min-height:64px}
+textarea.in.one{min-height:0;resize:none;overflow:hidden;line-height:1.5;display:block}
 textarea.code{font-family:var(--font-mono);font-size:12px;line-height:1.5;min-height:220px}
 select.in{padding:7px 8px;cursor:pointer}
 .checks{display:flex;flex-wrap:wrap;gap:8px 18px}
@@ -172,6 +178,9 @@ details.help summary{cursor:pointer;font-weight:700;font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
 
 <div class="app" id="app" data-view="edit">
   <header class="top">
@@ -225,7 +234,7 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 
 function blank(){
   return {title:'',categories:'',showTitle:true,showToc:true,fixBg:true,loadFont:true,foldMode:'details',_v3:true,
-    infobox:{enabled:true,title:'',subtitle:'',color:'#2b4a8b',textColor:'#ffffff',borderColor:'#2b4a8b',width:'330px',align:'right',valueAlign:'center',image:'',caption:'',
+    infobox:{enabled:true,title:'',subtitle:'',color:'#2b4a8b',textColor:'#ffffff',borderColor:'#2b4a8b',lineColor:'#dddddd',width:'330px',align:'right',valueAlign:'center',image:'',caption:'',
       rows:[{id:uid(),type:'row',label:'이름',value:''}]},
     blocks:[{id:uid(),type:'heading',level:1,text:'개요'},{id:uid(),type:'text',text:''}]};
 }
@@ -311,27 +320,27 @@ function inline(src,ctx){
 }
 
 function renderInfobox(ib,ctx){
-  const bg=safeColor(ib.color,'#2b4a8b'), tc=safeColor(ib.textColor,'#ffffff'), bc=safeColor(ib.borderColor,bg);
-  const cell=`border:1px solid ${bc};padding:5px 10px;vertical-align:middle;`;
+  const bg=safeColor(ib.color,'#2b4a8b'), tc=safeColor(ib.textColor,'#ffffff'), bc=safeColor(ib.borderColor,bg), lc=safeColor(ib.lineColor,'#dddddd');
+  const cell=`border:1px solid ${lc};padding:5px 10px;vertical-align:middle;`;
   const va=ib.valueAlign==='left'?'left':'center';
   let rows='';
-  if(ib.title||ib.subtitle) rows+=`<tr><td colspan="2" style="${cell}background:${bg};color:${tc};text-align:center;padding:5px 10px;">${ib.title?`<div style="font-size:1.15em;font-weight:bold;line-height:1.4;">${inline(ib.title,ctx)}</div>`:''}${ib.subtitle?`<div style="font-size:0.85em;font-weight:bold;line-height:1.4;">${inline(ib.subtitle,ctx)}</div>`:''}</td></tr>`;
+  if(ib.title||ib.subtitle) rows+=`<tr><td colspan="2" style="${cell}background:${bg};color:${tc};text-align:center;padding:5px 10px;">${ib.title?`<div style="font-size:1.15em;font-weight:700;line-height:1.4;">${inline(ib.title,ctx)}</div>`:''}${ib.subtitle?`<div style="font-size:0.85em;font-weight:500;line-height:1.4;">${inline(ib.subtitle,ctx)}</div>`:''}</td></tr>`;
   if(ib.image) rows+=`<tr><td colspan="2" style="${cell}background:#ffffff;text-align:center;padding:8px;"><img src="${esc(ib.image)}" alt="${plainAlt(ib.title)}" style="display:block;max-width:100%;height:auto;margin:0 auto;border:0;">${ib.caption?`<div style="font-size:0.85em;color:#666666;margin-top:6px;">${inline(ib.caption,ctx)}</div>`:''}</td></tr>`;
   (ib.rows||[]).forEach(r=>{
     if(r.type==='fold'){
       const lab=inline(r.label,ctx);
       const inner=`${r.value?`<div style="line-height:1.7;">${inline(r.value,ctx)}</div>`:''}${renderGallery(r.images,r.imgWidth,ctx)}`;
       if(ctx.foldMode==='tistory'){
-        rows+=`<tr><td colspan="2" style="${cell}background:${bg};color:${tc};text-align:center;font-weight:bold;">${lab||'&nbsp;'}</td></tr>`;
+        rows+=`<tr><td colspan="2" style="${cell}background:${bg};color:${tc};text-align:center;font-weight:500;">${lab||'&nbsp;'}</td></tr>`;
         rows+=`<tr><td colspan="2" style="${cell}text-align:center;">${renderFold(r.foldTitle,inner,ctx)}</td></tr>`;
-      } else rows+=`<tr><td colspan="2" style="border:1px solid ${bc};padding:0;background:${bg};">${foldBar(lab,r.foldTitle,inner,bg,tc,bc,ctx)}</td></tr>`;
+      } else rows+=`<tr><td colspan="2" style="border:1px solid ${lc};padding:0;background:${bg};">${foldBar(lab,r.foldTitle,inner,bg,tc,lc,ctx)}</td></tr>`;
     }
-    else if(r.type==='header') rows+=`<tr><td colspan="2" style="${cell}background:${bg};color:${tc};text-align:center;font-weight:bold;">${inline(r.label,ctx)||'&nbsp;'}</td></tr>`;
+    else if(r.type==='header') rows+=`<tr><td colspan="2" style="${cell}background:${bg};color:${tc};text-align:center;font-weight:500;">${inline(r.label,ctx)||'&nbsp;'}</td></tr>`;
     else if(r.type==='full') rows+=`<tr><td colspan="2" style="${cell}text-align:${va};">${inline(r.value,ctx)||'&nbsp;'}</td></tr>`;
-    else rows+=`<tr><td style="${cell}background:${bg};color:${tc};text-align:center;font-weight:bold;width:30%;word-break:keep-all;">${inline(r.label,ctx)||'&nbsp;'}</td><td style="${cell}text-align:${va};">${inline(r.value,ctx)||'&nbsp;'}</td></tr>`;
+    else rows+=`<tr><td style="${cell}background:${bg};color:${tc};text-align:center;font-weight:500;width:30%;word-break:keep-all;">${inline(r.label,ctx)||'&nbsp;'}</td><td style="${cell}text-align:${va};">${inline(r.value,ctx)||'&nbsp;'}</td></tr>`;
   });
   const pos=ib.align==='right'?'float:right;margin:0 0 16px 16px;':ib.align==='left'?'margin:0 0 16px 0;':'margin:0 auto 16px auto;';
-  return `<table style="width:${cssLen(ib.width,'100%')};max-width:100%;border-collapse:collapse;border:1px solid ${bc};${pos}background:#ffffff;color:#212529;font-size:0.95em;line-height:1.5;">${rows}</table>`;
+  return `<table style="width:${cssLen(ib.width,'100%')};max-width:100%;border-collapse:collapse;border:2px solid ${bc};${pos}background:#ffffff;color:#212529;font-size:0.95em;line-height:1.5;">${rows}</table>`;
 }
 function parseCell(raw){
   let s=String(raw==null?'':raw); const a={};
@@ -360,7 +369,7 @@ function renderTable(b,ctx){
       const head=(b.headerRow&&r===0)||(b.headerCol&&c===0);
       const bg=a.bg||(head?safeColor(b.headColor):''), col=a.color||(head?safeColor(b.headText):'');
       const al=a.align||(head?'center':(b.cellAlign||'left'));
-      tr+=`<td${cs>1?` colspan="${cs}"`:''}${rs>1?` rowspan="${rs}"`:''} style="border:1px solid ${bc};padding:5px 10px;vertical-align:middle;text-align:${al};${bg?`background:${bg};`:''}${col?`color:${col};`:''}${head?'font-weight:bold;':''}${a.width?`width:${a.width};`:''}">${inline(text,ctx)||'&nbsp;'}</td>`;
+      tr+=`<td${cs>1?` colspan="${cs}"`:''}${rs>1?` rowspan="${rs}"`:''} style="border:1px solid ${bc};padding:5px 10px;vertical-align:middle;text-align:${al};${bg?`background:${bg};`:''}${col?`color:${col};`:''}${head?'font-weight:500;':''}${a.width?`width:${a.width};`:''}">${inline(text,ctx)||'&nbsp;'}</td>`;
     });
     if(tr)body+=`<tr>${tr}</tr>`;
   });
@@ -378,11 +387,11 @@ function renderFold(title,inner,ctx){
     const p=inline(t,{fns:null}).replace(/<[^>]*>/g,'');
     return `<div data-ke-type="moreLess" data-text-more="${p}" data-text-less="${p}"><a class="btn-toggle-moreless">${p}</a><div class="moreless-content">${inner}</div></div>`;
   }
-  return `<details style="margin:0;"><summary style="display:block;list-style:none;cursor:pointer;font-weight:bold;padding:4px 0;">${inline(t,ctx)}</summary><div style="padding:6px 0 4px;">${inner}</div></details>`;
+  return `<details style="margin:0;"><summary style="display:block;list-style:none;cursor:pointer;font-weight:500;padding:4px 0;">${inline(t,ctx)}</summary><div style="padding:6px 0 4px;">${inner}</div></details>`;
 }
 function foldBar(lab,toggle,inner,bg,tc,bc,ctx){
   const t=inline(toggle||'[펼치기 · 접기]',ctx);
-  return `<details style="margin:0;"><summary style="display:block;list-style:none;cursor:pointer;background:${bg};color:${tc};font-weight:bold;text-align:center;padding:5px 10px;line-height:1.5;">${lab}${lab?' ':''}${t}</summary><div style="background:#ffffff;color:#212529;padding:8px 10px;border-top:1px solid ${bc};text-align:center;line-height:1.6;">${inner||'&nbsp;'}</div></details>`;
+  return `<details style="margin:0;"><summary style="display:block;list-style:none;cursor:pointer;background:${bg};color:${tc};font-weight:500;text-align:center;padding:5px 10px;line-height:1.5;">${lab}${lab?' ':''}${t}</summary><div style="background:#ffffff;color:#212529;padding:8px 10px;border-top:1px solid ${bc};text-align:center;line-height:1.6;">${inner||'&nbsp;'}</div></details>`;
 }
 function renderFoldBlock(b,ctx){
   const bg=safeColor(b.color,'#2b4a8b'), tc=safeColor(b.textColor,'#ffffff');
@@ -390,15 +399,15 @@ function renderFoldBlock(b,ctx){
   const inner=`${b.text?`<div style="line-height:1.75;">${inline(b.text,ctx)}</div>`:''}${renderGallery(b.images,b.imgWidth,ctx)}`;
   if(b.style==='box'&&ctx.foldMode!=='tistory') return `<table style="width:100%;border-collapse:collapse;border:1px solid ${bg};margin:10px 0 16px;"><tr><td style="padding:0;background:${bg};border:1px solid ${bg};">${foldBar(label,b.title,inner,bg,tc,bg,ctx)}</td></tr></table>`;
   const f=renderFold(b.title,inner,ctx);
-  if(b.style==='box') return `<table style="width:100%;border-collapse:collapse;border:2px solid ${bg};margin:10px 0 16px;"><tr><td style="background:${bg};color:${tc};text-align:center;font-weight:bold;padding:6px 10px;border:1px solid ${bg};">${label||'&nbsp;'}</td></tr><tr><td style="text-align:center;padding:5px 10px;border:1px solid ${bg};background:#ffffff;">${f}</td></tr></table>`;
+  if(b.style==='box') return `<table style="width:100%;border-collapse:collapse;border:2px solid ${bg};margin:10px 0 16px;"><tr><td style="background:${bg};color:${tc};text-align:center;font-weight:500;padding:6px 10px;border:1px solid ${bg};">${label||'&nbsp;'}</td></tr><tr><td style="text-align:center;padding:5px 10px;border:1px solid ${bg};background:#ffffff;">${f}</td></tr></table>`;
   return `<div style="margin:8px 0 14px;">${f}</div>`;
 }
 function plainAlt(t){return inline(t,{fns:null}).replace(/<[^>]*>/g,'').trim();}
 function renderNavbox(b,ctx){
   const bc=safeColor(b.borderColor,'#333333'), line='border:0;border-bottom:1px solid #dddddd;'; const rows=[];
   if(b.image)rows.push(`<td style="padding:6px;text-align:center;${line}"><img src="${esc(b.image)}" alt="${plainAlt(b.title||b.sub)}" style="display:block;max-width:100%;height:auto;margin:0 auto;border:0;"></td>`);
-  if(b.title)rows.push(`<td style="padding:6px 10px;text-align:center;font-weight:bold;font-size:1em;background:${safeColor(b.titleBg,'#ffffff')};color:${safeColor(b.titleColor,'#212529')};${line}">${inline(b.title,ctx)}</td>`);
-  if(b.sub)rows.push(`<td style="padding:6px 10px;text-align:center;font-weight:bold;font-size:0.87em;line-height:1.5;${line}">${inline(b.sub,ctx)}</td>`);
+  if(b.title)rows.push(`<td style="padding:6px 10px;text-align:center;font-weight:600;font-size:1em;background:${safeColor(b.titleBg,'#ffffff')};color:${safeColor(b.titleColor,'#212529')};${line}">${inline(b.title,ctx)}</td>`);
+  if(b.sub)rows.push(`<td style="padding:6px 10px;text-align:center;font-weight:500;font-size:0.87em;line-height:1.5;${line}">${inline(b.sub,ctx)}</td>`);
   const inner=`${b.body?`<div style="line-height:1.8;">${inline(b.body,ctx)}</div>`:''}${renderGallery(b.images,b.imgWidth,ctx)}`;
   if(inner)rows.push(`<td style="border:0;padding:2px 10px;text-align:center;font-size:0.87em;line-height:1.5;">${renderFold(b.toggle,inner,ctx)}</td>`);
   if(!rows.length)return '';
@@ -415,7 +424,7 @@ function renderToc(heads,mode){
 function renderBlock(b,n,ctx){
   switch(b.type){
     case 'heading':{const L=Math.min(3,Math.max(1,+b.level||1)); const size=[1.8,1.5,1.3][L-1];
-      return `<div id="${hid(n)}" style="font-size:${size}em;font-weight:bold;line-height:1.35;margin:1.3em 0 0.6em;padding-bottom:5px;border-bottom:1px solid #cccccc;"><a href="#nw-toc" style="color:${LINK};text-decoration:none;">${n}.</a> ${inline(b.text,ctx)}</div>`;}
+      return `<div id="${hid(n)}" style="font-size:${size}em;font-weight:700;line-height:1.35;margin:1.3em 0 0.6em;padding-bottom:5px;border-bottom:1px solid #cccccc;"><a href="#nw-toc" style="color:${LINK};text-decoration:none;">${n}.</a> ${inline(b.text,ctx)}</div>`;}
     case 'text': return b.text?`<div style="margin:0 0 12px;line-height:1.75;">${inline(b.text,ctx)}</div>`:'';
     case 'quote': return `<div style="background:#eeeeee;border:2px dashed #cccccc;border-left:5px solid #71bc6d;padding:1em;margin:12px 0 16px;line-height:1.7;">${inline(b.text,ctx)}</div>`;
     case 'fold': return renderFoldBlock(b,ctx);
@@ -436,7 +445,7 @@ function headingNums(blocks){
 const wrapB=(id,x,ex)=>ex?x:`<div data-bid="${id}">${x}</div>`;
 function renderDoc(s,forExport){
   const ctx={fns:[],foldMode:forExport?s.foldMode:'details'}; const parts=[];
-  if(s.showTitle&&s.title)parts.push(`<div style="font-size:2em;font-weight:bold;line-height:1.3;margin:0 0 10px;">${esc(s.title)}</div>`);
+  if(s.showTitle&&s.title)parts.push(`<div style="font-size:2em;font-weight:700;line-height:1.3;margin:0 0 10px;">${esc(s.title)}</div>`);
   const cats=String(s.categories||'').split(',').map(x=>x.trim()).filter(Boolean);
   if(cats.length)parts.push(`<div style="border:1px solid #cccccc;padding:5px 10px;margin:0 0 14px;font-size:0.9em;">분류: ${cats.map(c=>`<span style="color:${LINK};">${esc(c)}</span>`).join(' <span style="color:#999999;">|</span> ')}</div>`);
   s.blocks.forEach(b=>{if(isTop(b)){const x=renderBlock(b,null,ctx); if(x)parts.push(wrapB(b.id,x,forExport));}});
@@ -447,7 +456,7 @@ function renderDoc(s,forExport){
   if(s.infobox.enabled||(s.showToc&&heads.length))parts.push('<div style="clear:both;"></div>');
   s.blocks.forEach((b,i)=>{if(isTop(b))return; const h=renderBlock(b,nums[i],ctx); if(h)parts.push(wrapB(b.id,h,forExport));});
   if(ctx.fns.length)parts.push(`<div style="clear:both;margin-top:2em;border-top:1px solid #cccccc;padding-top:8px;font-size:0.88em;line-height:1.75;">${ctx.fns.map(f=>`<div id="nw-fn-${f.n}"><a href="#nw-rfn-${f.n}" style="color:${LINK};text-decoration:none;">[${esc(f.label)}]</a> ${f.html}</div>`).join('')}</div>`);
-  const root=`font-family:'Pretendard Variable','Pretendard','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:15px;line-height:1.6;text-align:left;word-break:keep-all;overflow-wrap:break-word;${s.fixBg?'background:#ffffff;color:#212529;':''}`;
+  const root=`font-weight:400;font-family:'Pretendard Variable','Pretendard','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:15px;line-height:1.6;text-align:left;word-break:keep-all;overflow-wrap:break-word;${s.fixBg?'background:#ffffff;color:#212529;':''}`;
   return `${forExport&&s.loadFont?FONT_LINK+'\n':''}<div style="${root}">\n${parts.join('\n')}\n<div style="clear:both;"></div>\n</div>`;
 }
 const FONT_LINK='<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">';
@@ -469,10 +478,11 @@ function h(tag,attrs,...kids){
 }
 function grow(el){el.style.height='auto'; el.style.height=Math.min(420,el.scrollHeight+2)+'px';}
 function tf(obj,key,opt={}){
-  const cls='in'+(opt.fmt===false?'':' fmt')+(opt.cls?' '+opt.cls:'');
-  const el=opt.multi?h('textarea',{class:cls,rows:opt.rows||3,placeholder:opt.ph||''}):h('input',{class:cls,type:'text',placeholder:opt.ph||''});
+  const auto=!opt.multi&&opt.fmt!==false&&!opt.single;
+  const cls='in'+(opt.fmt===false?'':' fmt')+(auto?' one':'')+(opt.cls?' '+opt.cls:'');
+  const el=(opt.multi||auto)?h('textarea',{class:cls,rows:auto?1:(opt.rows||3),placeholder:opt.ph||''}):h('input',{class:cls,type:'text',placeholder:opt.ph||''});
   el.value=obj[key]==null?'':obj[key];
-  el.addEventListener('input',()=>{obj[key]=el.value; if(opt.multi)grow(el); if(opt.struct)structuralSoon(); else changed();});
+  el.addEventListener('input',()=>{obj[key]=el.value; if(opt.multi||auto)grow(el); if(opt.struct)structuralSoon(); else changed();});
   if(opt.label)el.setAttribute('aria-label',opt.label);
   return el;
 }
@@ -643,7 +653,7 @@ function ibSec(){
   });
   return secWrap('ib','인포박스',enabledCb,
     h('div',{class:'g2'},fld('제목',tf(ib,'title')),fld('부제',tf(ib,'subtitle',{ph:'예: 영문 이름, 칭호'}))),
-    h('div',{class:'colors'},clr(ib,'color','테마색'),clr(ib,'textColor','테마 글자색'),clr(ib,'borderColor','테두리색')),
+    h('div',{class:'colors'},clr(ib,'color','테마색'),clr(ib,'textColor','테마 글자색'),clr(ib,'borderColor','바깥 테두리'),clr(ib,'lineColor','칸 구분선')),
     h('div',{class:'g3'},fld('너비',tf(ib,'width',{fmt:false,ph:'100% / 420px'})),
       fld('위치',sel(ib,'align',[['center','가운데'],['left','왼쪽'],['right','오른쪽 (글이 감쌈)']])),
       fld('내용 정렬',sel(ib,'valueAlign',[['center','가운데'],['left','왼쪽']]))),
@@ -663,8 +673,8 @@ function tableEditor(b){
   b.rows.forEach((row,r)=>{
     const tr=h('tr');
     row.forEach((c,ci)=>{
-      const inp=h('input',{class:'in fmt'+(b.headerRow&&r===0?' hd':''),type:'text','aria-label':`${r+1}행 ${ci+1}열`}); inp.value=c;
-      inp.oninput=()=>{b.rows[r][ci]=inp.value;changed();};
+      const inp=h('textarea',{class:'in fmt one'+(b.headerRow&&r===0?' hd':''),rows:1,'aria-label':`${r+1}행 ${ci+1}열`}); inp.value=c;
+      inp.oninput=()=>{b.rows[r][ci]=inp.value;grow(inp);changed();};
       tr.append(h('td',{},inp));
     });
     tr.append(h('td',{class:'cc'},b.rows.length>1?delBtn(()=>{b.rows.splice(r,1);structural();}):null));
@@ -698,7 +708,7 @@ function blockCard(b,i,num){
       delBtn(()=>{arr.splice(i,1);structural();})));
   let body;
   switch(b.type){
-    case 'heading': body=h('div',{class:'bbody'},h('div',{class:'lvl'},sel(b,'level',[[1,'큰 제목'],[2,'중간 제목'],[3,'작은 제목']],true,'제목 단계'),tf(b,'text',{label:'제목',struct:true}))); break;
+    case 'heading': body=h('div',{class:'bbody'},h('div',{class:'lvl'},sel(b,'level',[[1,'큰 제목'],[2,'중간 제목'],[3,'작은 제목']],true,'제목 단계'),tf(b,'text',{label:'제목',struct:true,single:true}))); break;
     case 'text': body=h('div',{class:'bbody'},tf(b,'text',{multi:true,rows:4,ph:'본문을 쓰세요. 줄바꿈은 그대로 반영됩니다.',label:'본문'})); break;
     case 'quote': body=h('div',{class:'bbody'},tf(b,'text',{multi:true,rows:3,ph:'인용할 문장',label:'인용문'})); break;
     case 'fold': body=h('div',{class:'bbody'},
@@ -873,4 +883,5 @@ renderEditor(); paint();
 })();
 </script>
 
-</body></html>
+</body>
+</html>
