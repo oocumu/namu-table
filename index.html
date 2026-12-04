@@ -404,10 +404,10 @@ function renderFoldBlock(b,ctx){
 function renderNavbox(b,ctx){
   const bc=safeColor(b.borderColor,'#333333'), line='border-bottom:1px solid #dddddd;'; const rows=[];
   if(b.image)rows.push(`<td style="padding:6px;text-align:center;${line}"><img src="${esc(b.image)}" alt="${esc(b.title||'')}" style="display:block;max-width:100%;height:auto;margin:0 auto;border:0;"></td>`);
-  if(b.title)rows.push(`<td style="padding:6px 10px;text-align:center;font-weight:bold;font-size:1.2em;background:${safeColor(b.titleBg,'#ffffff')};color:${safeColor(b.titleColor,'#212529')};${line}">${inline(b.title,ctx)}</td>`);
-  if(b.sub)rows.push(`<td style="padding:5px 10px;text-align:center;font-weight:bold;${line}">${inline(b.sub,ctx)}</td>`);
+  if(b.title)rows.push(`<td style="padding:6px 10px;text-align:center;font-weight:bold;font-size:1em;background:${safeColor(b.titleBg,'#ffffff')};color:${safeColor(b.titleColor,'#212529')};${line}">${inline(b.title,ctx)}</td>`);
+  if(b.sub)rows.push(`<td style="padding:6px 10px;text-align:center;font-weight:bold;font-size:0.87em;line-height:1.5;${line}">${inline(b.sub,ctx)}</td>`);
   const inner=`${b.body?`<div style="line-height:1.8;">${inline(b.body,ctx)}</div>`:''}${renderGallery(b.images,b.imgWidth,ctx)}`;
-  if(inner)rows.push(`<td style="padding:2px 10px;text-align:center;">${renderFold(b.toggle,inner,ctx)}</td>`);
+  if(inner)rows.push(`<td style="padding:2px 10px;text-align:center;font-size:0.87em;line-height:1.5;">${renderFold(b.toggle,inner,ctx)}</td>`);
   if(!rows.length)return '';
   return `<table style="width:${cssLen(b.width,'600px')};max-width:100%;border-collapse:collapse;border:2px solid ${bc};margin:0 auto 16px;background:#ffffff;color:#212529;">${rows.map(r=>`<tr>${r}</tr>`).join('')}</table>`;
 }
